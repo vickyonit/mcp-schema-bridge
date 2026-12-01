@@ -43,9 +43,10 @@ from those rules.
 
 | You are… | Start here |
 |---|---|
-| An MCP **server** builder: "will my tools work in Gemini, OpenAI and Claude?" | [`mcp-schema-bridge check` in CI](docs/how-to.md#1-mcp-server-builders-check-your-tools-before-you-ship) |
-| An MCP **client** / agent builder: "some servers' tools get 400s or are silently ignored" | [`normalize_tools` + `denormalize_args`](docs/how-to.md#2-mcp-client-and-agent-builders-normalize-in-your-tool-loop) |
-| An MCP **user**: "a server breaks my app and I can't change either" | [`mcp-schema-bridge proxy`](docs/how-to.md#3-mcp-users-fix-a-server-that-breaks-your-app-without-changing-anything) |
+| An MCP **server** builder: "will my tools work in Gemini, OpenAI and Claude?" | [`mcp-schema-bridge check` in CI](docs/guides/server-builders.md) |
+| An MCP **client** / agent builder: "some servers' tools get 400s or are silently ignored" | [`normalize_tools` + `denormalize_args`](docs/guides/client-builders.md) |
+| An MCP **user**: "a server breaks my app and I can't change either" | [`mcp-schema-bridge proxy`](docs/guides/proxy.md) |
+| Wondering **"why not write my own 50-line normalizer?"** | [7 traps of DIY normalizers](docs/why-mcp-schema-bridge.md) |
 
 ## Install
 

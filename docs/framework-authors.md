@@ -32,6 +32,8 @@ MCP tools/call ◄── denormalize_args(tool, model_args) ◄── model tool
 - **Opt-in repairs:** `denormalize_args(..., repairs={"int_from_integral_float", "enum_case_insensitive"})`
   fixes two common model quirks. Repairs are applied only when unambiguous and always reported.
 
+See the [API & CLI reference](reference/api.md) for full signatures of `NormalizeOptions`, `Budget`, `ReverseMismatchError`, and `denormalize_args`.
+
 ## Stability
 
 - Before 1.0, a minor release can change normalized output (see [PLAN.md §10.1](PLAN.md)). Rules
