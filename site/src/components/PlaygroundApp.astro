@@ -1,0 +1,171 @@
+---
+import { EXAMPLES, TARGET_LABELS } from "../lib/playground";
+---
+
+<div id="pg" class="pg">
+  <noscript><p>The playground needs JavaScript.</p></noscript>
+  <div class="pg-controls">
+    <label>Example
+      <select id="pg-example">
+        <option value="">Load an example…</option>
+        {EXAMPLES.map((e) => <option value={e.id}>{e.label}</option>)}
+      </select>
+    </label>
+    <label>Target
+      <select id="pg-target">
+        {Object.entries(TARGET_LABELS).map(([t, label]) => <option value={t}>{label}</option>)}
+      </select>
+    </label>
+    <label class="pg-check"><input type="checkbox" id="pg-fallback" /> strict fallback</label>
+    <label class="pg-check"><input type="checkbox" id="pg-hints" checked /> description hints</label>
+  </div>
+  <p id="pg-note" class="pg-note"></p>
+
+  <div class="pg-grid">
+    <section>
+      <h3>Input</h3>
+      <textarea id="pg-input" spellcheck="false" rows="22" aria-label="MCP tool, tools/list result or JSON Schema"></textarea>
+      <p id="pg-input-error" class="pg-error" role="alert"></p>
+    </section>
+    <section>
+      <h3>Normalized schema <select id="pg-tool" aria-label="Tool"></select></h3>
+      <pre id="pg-schema" class="pg-pre" tabindex="0"></pre>
+    </section>
+  </div>
+
+  <h3>Summary</h3>
+  <pre id="pg-summary" class="pg-pre" tabindex="0"></pre>
+
+  <h3>Report</h3>
+  <div class="pg-scroll"><table id="pg-report"><thead><tr><th>Severity</th><th>Where</th><th>Rule</th><th>What happened</th></tr></thead><tbody></tbody></table></div>
+
+  <h3>Argument round-trip</h3>
+  <p>What a model might send for the normalized schema (editable), and what your MCP server receives after <code>denormalizeArgs</code>.</p>
+  <div class="pg-grid">
+    <section>
+      <label for="pg-args">Model arguments</label>
+      <textarea id="pg-args" spellcheck="false" rows="8"></textarea>
+    </section>
+    <section>
+      <label>MCP server receives</label>
+      <pre id="pg-roundtrip" class="pg-pre" tabindex="0"></pre>
+    </section>
+  </div>
+</div>
+
+<script>
+  import { EXAMPLES, parseInput, roundTrip, run, sampleArgs, type RunResult } from "../lib/playground";
+  import type { Target } from "mcp-schema-bridge";
+
+  const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+  const input = $<HTMLTextAreaElement>("pg-input");
+  const target = $<HTMLSelectElement>("pg-target");
+  const example = $<HTMLSelectElement>("pg-example");
+  const fallback = $<HTMLInputElement>("pg-fallback");
+  const hints = $<HTMLInputElement>("pg-hints");
+  const toolSel = $<HTMLSelectElement>("pg-tool");
+  const args = $<HTMLTextAreaElement>("pg-args");
+
+  let current: RunResult | null = null;
+  let timer: number | undefined;
+
+  const show = (id: string, text: string) => ($(id).textContent = text);
+  const pretty = (v: unknown) => JSON.stringify(v, null, 2);
+
+  function renderReport(r: RunResult) {
+    const body = document.querySelector<HTMLTableSectionElement>("#pg-report tbody")!;
+    body.replaceChildren();
+    for (const e of r.entries) {
+      const tr = body.insertRow();
+      tr.className = `sev-${e.severity}`;
+      const cells = [e.severity, `${e.tool ?? ""} ${e.sourcePath || "/"}`.trim(), e.rule, e.message];
+      cells.forEach((c, i) => {
+        const td = tr.insertCell();
+        if (i === 2) {
+          const code = document.createElement("code");
+          code.textContent = c;
+          td.append(code);
+        } else td.textContent = c;
+      });
+    }
+    if (!r.entries.length) body.insertRow().insertCell().textContent = "No changes: the schema was already acceptable to this target.";
+  }
+
+  function renderTool() {
+    if (!current) return;
+    const t = current.result.get(toolSel.value);
+    show("pg-schema", t ? pretty(t.schema) : current.rejected.length ? "This tool was rejected for this target. See the report." : "");
+    args.value = t ? pretty(sampleArgs(t.schema)) : "";
+    renderRoundTrip();
+  }
+
+  function renderRoundTrip() {
+    if (!current) return;
+    if (!current.result.get(toolSel.value)) return show("pg-roundtrip", "");
+    const out = roundTrip(current, toolSel.value, args.value);
+    if (!out.ok) return show("pg-roundtrip", out.error);
+    const warn = out.warnings.map((w) => `\n// [${w.severity}] ${w.message} (${w.rule})`).join("");
+    show("pg-roundtrip", pretty(out.args) + warn);
+  }
+
+  function update() {
+    const err = $("pg-input-error");
+    try {
+      const parsed = parseInput(input.value);
+      current = run(parsed.tools, target.value as Target, { strictFallback: fallback.checked, hints: hints.checked });
+      err.textContent = "";
+    } catch (e) {
+      err.textContent = (e as Error).message;
+      return;
+    }
+    const names = [...current.tools.map((t) => t.name)];
+    toolSel.replaceChildren(...names.map((n) => new Option(n, n)));
+    toolSel.hidden = names.length < 2;
+    show("pg-summary", current.summary);
+    renderReport(current);
+    renderTool();
+  }
+
+  const schedule = () => {
+    window.clearTimeout(timer);
+    timer = window.setTimeout(update, 150);
+  };
+
+  example.addEventListener("change", () => {
+    const e = EXAMPLES.find((x) => x.id === example.value);
+    if (!e) return;
+    input.value = e.input;
+    target.value = e.target;
+    fallback.checked = false;
+    show("pg-note", e.note);
+    update();
+  });
+  input.addEventListener("input", () => {
+    show("pg-note", "");
+    schedule();
+  });
+  for (const el of [target, fallback, hints]) el.addEventListener("change", update);
+  toolSel.addEventListener("change", renderTool);
+  args.addEventListener("input", renderRoundTrip);
+
+  example.value = EXAMPLES[0]!.id;
+  example.dispatchEvent(new Event("change"));
+</script>
+
+<style>
+  .pg-controls { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin-block: 1rem; }
+  .pg-controls label { display: flex; flex-direction: column; gap: 0.25rem; font-size: var(--sl-text-sm); }
+  .pg-controls .pg-check { flex-direction: row; align-items: center; }
+  .pg-note { color: var(--sl-color-gray-2); min-height: 1.5em; margin: 0; }
+  .pg-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+  .pg-grid section { min-width: 0; }
+  textarea, select { font: inherit; color: var(--sl-color-text); background: var(--sl-color-bg-nav); border: 1px solid var(--sl-color-hairline); border-radius: 0.25rem; padding: 0.4rem; }
+  textarea { width: 100%; box-sizing: border-box; font-family: var(--sl-font-mono); font-size: var(--sl-text-xs); resize: vertical; }
+  .pg-pre { margin: 0; padding: 0.75rem; overflow: auto; max-height: 30rem; font-size: var(--sl-text-xs); background: var(--sl-color-bg-inline-code); border-radius: 0.25rem; white-space: pre-wrap; word-break: break-word; }
+  .pg-error { color: var(--sl-color-red); min-height: 1.5em; margin: 0.25rem 0 0; }
+  .pg-scroll { overflow-x: auto; }
+  tr.sev-fatal td:first-child { color: var(--sl-color-red); font-weight: 600; }
+  tr.sev-lossy td:first-child { color: var(--sl-color-orange); font-weight: 600; }
+  tr.sev-reversible td:first-child { color: var(--sl-color-blue); }
+  h3 { margin-top: 1.5rem; }
+</style>

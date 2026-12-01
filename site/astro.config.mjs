@@ -10,7 +10,11 @@ export default defineConfig({
   vite: {
     resolve: {
       // The playground runs the repository's own TypeScript package, not a published copy.
-      alias: { "mcp-schema-bridge": fileURLToPath(new URL("../typescript/src/index.ts", import.meta.url)) },
+      alias: {
+        "mcp-schema-bridge": fileURLToPath(new URL("../typescript/src/index.ts", import.meta.url)),
+        // the core's only Node API is a sha256 fingerprint; the browser gets a tested pure-JS equivalent
+        "node:crypto": fileURLToPath(new URL("./src/lib/node-crypto-shim.ts", import.meta.url)),
+      },
     },
     server: { fs: { allow: [fileURLToPath(new URL("..", import.meta.url))] } },
   },
@@ -22,6 +26,7 @@ export default defineConfig({
       plugins: [starlightLinksValidator({ errorOnRelativeLinks: false })],
       sidebar: [
         { label: "Home", link: "/" },
+        { label: "Playground", link: "/playground/" },
         {
           label: "Guides",
           items: [

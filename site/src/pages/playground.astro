@@ -1,0 +1,13 @@
+---
+import StarlightPage from "@astrojs/starlight/components/StarlightPage.astro";
+import PlaygroundApp from "../components/PlaygroundApp.astro";
+---
+
+<StarlightPage frontmatter={{ title: "Playground", description: "Normalize an MCP tool schema for Gemini, OpenAI or Claude in your browser.", tableOfContents: false }}>
+  <p>
+    Paste an MCP tool, a <code>tools/list</code> result or a bare JSON Schema, pick a target, and see what the bridge sends to the model,
+    what it changed, and how the model's arguments map back. This runs the library's TypeScript package in your browser: nothing is
+    uploaded and no API key is needed.
+  </p>
+  <PlaygroundApp />
+</StarlightPage>
