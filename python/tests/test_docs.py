@@ -28,6 +28,7 @@ def test_readme_matrix_is_current() -> None:
         [sys.executable, str(REPO / "scripts" / "gen_matrix.py"), "--check"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     assert r.returncode == 0, r.stderr
 
@@ -37,6 +38,7 @@ def test_gen_matrix_print_emits_the_readme_block() -> None:
         [sys.executable, str(REPO / "scripts" / "gen_matrix.py"), "--print"],
         capture_output=True,
         text=True,
+        encoding="utf-8",
     )
     assert r.returncode == 0, r.stderr
     start, end = (

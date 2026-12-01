@@ -2,7 +2,28 @@ version: 2
 updates:
   - package-ecosystem: github-actions
     directory: /
-    schedule: { interval: weekly }
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - ci
   - package-ecosystem: uv
     directory: /python
-    schedule: { interval: weekly }
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - python
+  - package-ecosystem: npm
+    directory: /typescript
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies
+      - typescript
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: weekly
+    labels:
+      - dependencies

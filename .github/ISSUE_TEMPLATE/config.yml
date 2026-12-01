@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions & ideas
+    url: https://github.com/vickyonit/mcp-schema-bridge/discussions
+    about: Ask a question, share an idea, or discuss schema normalization edge cases
+  - name: Security vulnerability
+    url: https://github.com/vickyonit/mcp-schema-bridge/security/advisories/new
+    about: Report a security issue privately (do not open a public issue)

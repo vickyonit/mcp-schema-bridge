@@ -64,6 +64,8 @@ def render() -> str:
 
 def main(argv: list[str]) -> int:
     if "--print" in argv:  # used by the docs site: emit the generated block without touching README.md
+        if hasattr(sys.stdout, "reconfigure"):
+            sys.stdout.reconfigure(encoding="utf-8")
         print(render())
         return 0
     readme = ROOT / "README.md"
