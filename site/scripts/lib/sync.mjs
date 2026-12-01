@@ -9,16 +9,28 @@ export const GITHUB = "https://github.com/vickyonit/mcp-schema-bridge";
 
 // repo-relative source file -> published route (without BASE)
 const SOURCES = new Map([
+  ["docs/quickstart.md", "quickstart"],
+  ["docs/why-mcp-schema-bridge.md", "why-mcp-schema-bridge"],
   ["docs/how-to.md", "how-to"],
-  ["docs/rules.md", "rules"],
+  ["docs/guides/server-builders.md", "guides/server-builders"],
+  ["docs/guides/client-builders.md", "guides/client-builders"],
+  ["docs/guides/proxy.md", "guides/proxy"],
   ["docs/framework-authors.md", "framework-authors"],
+  ["docs/reference/api.md", "reference/api"],
+  ["docs/rules.md", "rules"],
   ["docs/live-verification.md", "live-verification"],
   ["CHANGELOG.md", "changelog"],
 ]);
 
 const DESCRIPTIONS = {
-  "how-to": "Recipes for MCP server builders, client and agent builders, and MCP users.",
+  quickstart: "Normalize your first MCP toolset and round-trip model arguments in under 5 minutes.",
+  "why-mcp-schema-bridge": "The 7 hidden traps of homegrown JSON Schema normalizers for Gemini, OpenAI, and Claude.",
+  "how-to": "Pick the right guide and target for your MCP role.",
+  "guides/server-builders": "Gate your MCP server schemas across Gemini, OpenAI, and Claude in CI.",
+  "guides/client-builders": "Normalize tools/list and denormalize_args in your Python or TypeScript agent loop.",
+  "guides/proxy": "Fix an MCP server that breaks your client without changing either side.",
   "compatibility-matrix": "Which JSON Schema keywords each target enforces, accepts, strips or rejects. Generated from the provider rules.",
+  "reference/api": "Python, TypeScript, and CLI reference for mcp-schema-bridge.",
   rules: "Every rule id the report can emit, what it means and how to fix it in your server.",
   "framework-authors": "Recommendations for frameworks that embed the bridge.",
   "live-verification": "How provider behaviour is verified against the live APIs.",
@@ -49,7 +61,7 @@ export function rewriteLinks(md, from, repoRoot, sources = allSources()) {
       if (fence) return line;
       return line.replace(/\]\(([^)\s]+)\)/g, (whole, href) => {
         if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return whole;
-        if (href.startsWith("#")) return whole;
+        if (href.startsWith("#") || href.startsWith(`${BASE}/`)) return whole;
         const [path, frag] = href.split("#");
         const target = posix.normalize(posix.join(posix.dirname(from), path)).replace(/\/$/, "");
         const hash = frag ? `#${frag}` : "";
@@ -96,7 +108,9 @@ export function buildPages(repoRoot) {
     "What each target does with each JSON Schema keyword, and the rule that rewrites it. The table below is produced by",
     `[\`scripts/gen_matrix.py\`](${GITHUB}/blob/main/scripts/gen_matrix.py) from the provider rules in`,
     `[\`rules/\`](${GITHUB}/tree/main/rules), the same generator that keeps the README current. Every rule is backed by a`,
-    `recorded API response, a live probe or a documentation citation; see [live verification](${route("live-verification")}).`,
+    `recorded API response, a live probe or a documentation citation; see [evidence & live verification](${route("live-verification")}).`,
+    "",
+    "**How to read this table:** `✅` means the target enforces the constraint; `🔁` means `mcp-schema-bridge` rewrites it to an enforced equivalent (like `const` → `enum`); `⚠️` and `❌` mean the constraint is stripped and restated as a description hint (`lossy`).",
     "",
     "",
   ].join("\n");

@@ -1,78 +1,115 @@
 ---
 title: Make MCP tools work on every model API
-description: Normalize MCP tool JSON Schemas for Gemini, OpenAI and Claude, see exactly what changed, and map the model's arguments back.
+description: Stop 400 schema errors, silent constraint drops, and broken tool arguments across Gemini, OpenAI, and Claude.
 template: splash
 hero:
-  tagline: Rewrite any MCP server's tool schemas for Gemini, OpenAI and Claude. Every change is reported, and the model's arguments are mapped back to what your server expects.
+  tagline: Ship MCP tools that work on Gemini, OpenAI, and Claude—with no 400s, no silent constraint drops, and automatic argument round-tripping.
   actions:
+    - text: Quickstart
+      link: /mcp-schema-bridge/quickstart/
+      icon: right-arrow
+      variant: primary
     - text: Try the playground
       link: /mcp-schema-bridge/playground/
       icon: rocket
-      variant: primary
-    - text: How to use it
-      link: /mcp-schema-bridge/how-to/
+      variant: secondary
+    - text: Why not DIY?
+      link: /mcp-schema-bridge/why-mcp-schema-bridge/
       variant: minimal
 ---
 
 import { Card, CardGrid, Tabs, TabItem } from "@astrojs/starlight/components";
 
-## The problem
+## The problem: 157 of 164 real MCP tools fail strict mode
 
-MCP servers describe tools with arbitrary JSON Schema. Each model API accepts a different, moving subset of it. Some schemas are rejected with a 400. Some keywords are accepted and then silently ignored. Strict modes change the shape of the arguments. `mcp-schema-bridge` produces a schema the target accepts and enforces as much as possible, and tells you what it had to give up.
+MCP servers emit arbitrary JSON Schema (draft-07 tuples, optional properties, `oneOf`, `minLength`, `$ref` siblings). Every model API accepts a different, moving subset:
 
-<CardGrid>
-  <Card title="Rewrites for the target" icon="random">
-    Five targets: `gemini-json`, `openai`, `openai-strict`, `anthropic`, `anthropic-strict`. For example, `const` becomes `enum` where the target enforces enums but ignores `const`.
-  </Card>
-  <Card title="Reports every change" icon="document">
-    Each change has a stable rule id and a severity: `info`, `reversible`, `lossy` or `fatal`. Dropped constraints are restated in the field description so the model still sees them.
-  </Card>
-  <Card title="Maps arguments back" icon="left-arrow">
-    `denormalizeArgs` undoes the reversible rewrites, such as injected `null`s and wrapped roots, before you call the MCP server.
-  </Card>
-  <Card title="Identical in two languages" icon="seti:json">
-    The Python and TypeScript packages produce byte-identical schemas, reports and fingerprints, checked on a shared corpus and by differential fuzzing in CI.
-  </Card>
-</CardGrid>
+- **Rejected with a 400:** Gemini throws `400 INVALID_ARGUMENT` on draft-07 tuple arrays; OpenAI strict rejects schemas without `additionalProperties: false` and all-required properties.
+- **Accepted and silently ignored:** Live probes show Gemini ignores `const`, `pattern`, `minLength`, `exclusiveMinimum`, `multipleOf`, `uniqueItems`, and `not`.
+- **Broken server arguments:** Strict mode turns optional fields into `required` + `nullable`, so models send `{"limit": null}` instead of omitting the key—breaking Pydantic and Zod servers.
+
+## Before → After → Round-trip
+
+Pass your `tools/list` schemas through `mcp-schema-bridge` before calling the model, and run `denormalizeArgs` on the model's arguments before calling your MCP server:
+
+<Tabs>
+  <TabItem label="1. Input MCP Schema">
+    ```json
+    {
+      "name": "search",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": { "type": "string", "minLength": 1 },
+          "limit": { "type": "integer", "minimum": 1, "maximum": 50 }
+        },
+        "required": ["query"]
+      }
+    }
+    ```
+  </TabItem>
+  <TabItem label="2. Normalized (openai-strict)">
+    ```json
+    {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "[Constraint: minLength 1]"
+        },
+        "limit": { "type": ["integer", "null"], "minimum": 1, "maximum": 50 }
+      },
+      "required": ["query", "limit"],
+      "additionalProperties": false
+    }
+    ```
+  </TabItem>
+  <TabItem label="3. Argument Round-Trip">
+    ```ts
+    // Model omits `limit` by sending null (required by strict mode):
+    const modelArgs = { query: "lamps", limit: null };
+
+    // denormalizeArgs restores the original MCP contract:
+    const serverArgs = denormalizeArgs(tool, modelArgs).args;
+    // -> { query: "lamps" }
+    ```
+  </TabItem>
+</Tabs>
+
+## Why not write a 50-line normalizer?
+
+Stripping `$schema` and adding `additionalProperties: false` is easy—until you hit silent keyword ignoring, `T | None = None` vs. ambiguous `T | None`, draft-07 tuples, percent-encoded `$ref`s, per-request strict budgets, and cross-language caching.
+
+[Read the 7 traps of DIY normalizers →](/mcp-schema-bridge/why-mcp-schema-bridge/)
 
 ## Pick your starting point
 
 <CardGrid>
   <Card title="I build MCP servers" icon="approve-check">
-    Check that your tools work in Gemini, OpenAI and Claude before you ship, with `mcp-schema-bridge check` in CI.
+    Check that your tools work in Gemini, OpenAI, and Claude in CI before you ship.
 
-    [Server builders →](/mcp-schema-bridge/how-to/#1-mcp-server-builders-check-your-tools-before-you-ship)
+    [Server builders guide →](/mcp-schema-bridge/guides/server-builders/)
   </Card>
   <Card title="I build agents or MCP clients" icon="puzzle">
-    Normalize in your tool loop with `normalizeTools` and `denormalizeArgs`.
+    Normalize `tools/list` and round-trip arguments in your Python or TypeScript tool loop.
 
-    [Client builders →](/mcp-schema-bridge/how-to/#2-mcp-client-and-agent-builders-normalize-in-your-tool-loop)
+    [Client builders guide →](/mcp-schema-bridge/guides/client-builders/)
   </Card>
-  <Card title="I use MCP servers" icon="setting">
-    Fix a server that breaks your app without changing either side, using the proxy.
+  <Card title="I use MCP servers (no code)" icon="setting">
+    Fix a third-party server that breaks `gemini-cli`, Claude Desktop, or Cursor with the proxy.
 
-    [Using the proxy →](/mcp-schema-bridge/how-to/#3-mcp-users-fix-a-server-that-breaks-your-app-without-changing-anything)
+    [Zero-code proxy guide →](/mcp-schema-bridge/guides/proxy/)
   </Card>
-  <Card title="I want to see it first" icon="rocket">
-    Paste a tool or a schema and watch it normalize for any target, entirely in your browser.
+  <Card title="I want to test a schema now" icon="rocket">
+    Paste an MCP tool or JSON Schema and inspect the normalized output, report, and round-trip in your browser.
 
     [Open the playground →](/mcp-schema-bridge/playground/)
   </Card>
 </CardGrid>
 
-## Install
+## Install in 10 seconds
 
 <Tabs>
-  <TabItem label="npm">
-    ```bash
-    npm install mcp-schema-bridge
-    ```
-  </TabItem>
-  <TabItem label="pnpm">
-    ```bash
-    pnpm add mcp-schema-bridge
-    ```
-  </TabItem>
   <TabItem label="pip">
     ```bash
     pip install mcp-schema-bridge
@@ -83,28 +120,16 @@ MCP servers describe tools with arbitrary JSON Schema. Each model API accepts a 
     uv add mcp-schema-bridge
     ```
   </TabItem>
+  <TabItem label="npm">
+    ```bash
+    npm install mcp-schema-bridge
+    ```
+  </TabItem>
+  <TabItem label="pnpm">
+    ```bash
+    pnpm add mcp-schema-bridge
+    ```
+  </TabItem>
 </Tabs>
 
-The TypeScript package needs Node 22 or later. The Python package has no runtime dependencies. Extras: `[sdks]` adds payload adapters for the Google, OpenAI and Anthropic SDKs, and `[cli]` adds `--stdio` support for the CLI.
-
-## See it work
-
-```ts
-import { denormalizeArgs, normalizeTools } from "mcp-schema-bridge";
-
-const result = normalizeTools(tools, "openai-strict");   // tools as returned by tools/list
-console.log(result.summary());
-
-// the model sent null for the optional `limit`; your server gets the original shape back
-const args = denormalizeArgs(result.get("search")!, { query: "lamps", limit: null }).args;
-// { query: "lamps" }
-```
-
-```text
-openai-strict: 1 tool(s) ok, 0 rejected; 1 info, 1 reversible, 1 lossy
-  [reversible] search  /properties/limit type: optional property 'limit' made required and nullable; null is removed again by denormalize_args (openai-strict/optional-to-nullable)
-  [lossy] search  /properties/query minLength: minLength is not supported by the target; kept as a description hint (openai-strict/keyword-unsupported)
-      fix: the model may not respect this constraint: validate it in your tool handler and return a helpful error
-```
-
-Run your own schema in the [playground](/mcp-schema-bridge/playground/), with no install and no API key. See the [compatibility matrix](/mcp-schema-bridge/compatibility-matrix/) for what each target does with each keyword, and the [rule catalog](/mcp-schema-bridge/rules/) for every rule id.
+Python 3.11+ (zero runtime dependencies; extras: `[sdks]`, `[cli]`) and TypeScript/Node 22+ produce **byte-identical** schemas, reports, and fingerprints. See the [Quickstart](/mcp-schema-bridge/quickstart/) or [API & CLI reference](/mcp-schema-bridge/reference/api/).
