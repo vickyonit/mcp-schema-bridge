@@ -1,0 +1,12 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": { "mcp-schema-bridge": ["../typescript/src/index.ts"] },
+    "types": ["node"],
+    "allowImportingTsExtensions": false,
+    "noUncheckedIndexedAccess": true
+  },
+  "include": [".astro/types.d.ts", "src", "test", "scripts", "*.ts"],
+  "exclude": ["dist"]
+}
