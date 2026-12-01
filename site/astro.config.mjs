@@ -22,6 +22,9 @@ export default defineConfig({
     starlight({
       title: "mcp-schema-bridge",
       description: "Normalize MCP tool schemas for Gemini, OpenAI and Anthropic, with a lossiness report and argument round-trip.",
+      components: {
+        Footer: "./src/components/FooterWithMermaid.astro",
+      },
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/vickyonit/mcp-schema-bridge" }],
       plugins: [starlightLinksValidator({ errorOnRelativeLinks: false, exclude: ["/mcp-schema-bridge/playground/"] })],
       sidebar: [

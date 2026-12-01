@@ -1,0 +1,40 @@
+---
+import Default from "@astrojs/starlight/components/Footer.astro";
+---
+
+<Default {...Astro.props} />
+
+<script>
+  const els = document.querySelectorAll<HTMLElement>("pre.mermaid");
+  if (els.length > 0) {
+    const sources = Array.from(els, (el) => el.textContent ?? "");
+    const render = async () => {
+      const { default: mermaid } = await import("mermaid");
+      const dark = document.documentElement.dataset.theme === "dark";
+      mermaid.initialize({
+        startOnLoad: false,
+        theme: dark ? "dark" : "neutral",
+        securityLevel: "strict",
+      });
+      els.forEach((el, i) => {
+        el.removeAttribute("data-processed");
+        el.textContent = sources[i] ?? "";
+      });
+      await mermaid.run({ nodes: Array.from(els) });
+    };
+    void render();
+    new MutationObserver((muts) => {
+      if (muts.some((m) => m.attributeName === "data-theme")) void render();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+</script>
+
+<style is:global>
+  pre.mermaid {
+    background: transparent !important;
+    border: none !important;
+    padding: 1rem 0 !important;
+    text-align: center;
+    overflow-x: auto;
+  }
+</style>
