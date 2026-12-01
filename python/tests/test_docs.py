@@ -32,6 +32,20 @@ def test_readme_matrix_is_current() -> None:
     assert r.returncode == 0, r.stderr
 
 
+def test_gen_matrix_print_emits_the_readme_block() -> None:
+    r = subprocess.run(
+        [sys.executable, str(REPO / "scripts" / "gen_matrix.py"), "--print"],
+        capture_output=True,
+        text=True,
+    )
+    assert r.returncode == 0, r.stderr
+    start, end = (
+        README.index("<!-- matrix:start -->"),
+        README.index("<!-- matrix:end -->") + len("<!-- matrix:end -->"),
+    )
+    assert r.stdout.strip() == README[start:end]
+
+
 def test_package_readme_matches_repo_readme() -> None:
     assert (REPO / "python" / "README.md").read_text(encoding="utf-8") == README
 

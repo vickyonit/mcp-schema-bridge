@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = []
 # ///
-"""Generate the README compatibility matrix from rules/*.json (or --check that it is current)."""
+"""Generate the README compatibility matrix from rules/*.json (--check it is current, --print it to stdout)."""
 
 from __future__ import annotations
 
@@ -63,6 +63,9 @@ def render() -> str:
 
 
 def main(argv: list[str]) -> int:
+    if "--print" in argv:  # used by the docs site: emit the generated block without touching README.md
+        print(render())
+        return 0
     readme = ROOT / "README.md"
     text = readme.read_text(encoding="utf-8")
     start, end = text.index(START), text.index(END) + len(END)
