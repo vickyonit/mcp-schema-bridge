@@ -2,10 +2,12 @@
 
 ## Where it fits
 
-```
-MCP tools/list ──► normalize_tools(tools, target) ──► provider request (to_sdk_payload)
-                                                              │
-MCP tools/call ◄── denormalize_args(tool, model_args) ◄── model tool call
+```mermaid
+flowchart LR
+    A["MCP tools/list"] --> B["normalize_tools(tools, target)"]
+    B --> C["to_sdk_payload() -> Model API"]
+    C -->|"Model tool call"| D["denormalize_args(tool, model_args)"]
+    D --> E["MCP tools/call"]
 ```
 
 ## Recommendations

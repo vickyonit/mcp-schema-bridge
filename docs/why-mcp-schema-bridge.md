@@ -70,21 +70,15 @@ Provider APIs change their undocumented JSON Schema limits without notice. Inste
 
 ## How the pipeline works
 
-```
-MCP tools/list
-     │
-     ▼
-normalize_tools(tools, target, options)
-  ├── 1. Parse & canonicalize (draft-07 → 2020-12, $ref resolution, hostile keys)
-  ├── 2. Structural rewrites (allOf merge, oneOf → anyOf, const → enum, optional → nullable)
-  ├── 3. Target keyword filter & budget check (strip/hint unsupported keywords, strict fallback)
-  └── 4. Emit NormalizedTool[] + Report + ReverseMap
-     │
-     ▼
-to_sdk_payload(result, api)  ──►  Model API (Gemini / OpenAI / Claude)
-                                        │
-                                        ▼  tool call arguments
-MCP tools/call  ◄──  denormalize_args(tool, args)
+```mermaid
+flowchart TD
+    A["MCP tools/list"] --> B["1. Parse & canonicalize (draft-07 to 2020-12, $ref, keys)"]
+    B --> C["2. Structural rewrites (allOf merge, oneOf to anyOf, const to enum, optional to nullable)"]
+    C --> D["3. Target keyword filter & budget check (strip/hint, strict fallback)"]
+    D --> E["4. Emit NormalizedTool + Report + ReverseMap"]
+    E --> F["to_sdk_payload() -> Model API (Gemini / OpenAI / Claude)"]
+    F -->|"Tool call arguments"| G["denormalize_args(tool, args)"]
+    G --> H["MCP tools/call"]
 ```
 
 Ready to try it? Head to the [Quickstart](quickstart.md) or paste your own schema into the [Playground](https://vickyonit.github.io/mcp-schema-bridge/playground/).

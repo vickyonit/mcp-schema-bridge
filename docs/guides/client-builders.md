@@ -6,9 +6,18 @@ Working examples (verified live with OpenAI): [`examples/client-builder/agent.py
 
 ## The tool loop
 
-```text
-tools/list ─► normalize_tools(tools, target) ─► to_sdk_payload(...) ─► model
-tools/call ◄─ denormalize_args(tool, args)    ◄──────────────────────── function call
+```mermaid
+sequenceDiagram
+    participant MCP as MCP Server
+    participant Bridge as mcp-schema-bridge
+    participant Model as Model API (Gemini / OpenAI / Claude)
+
+    MCP->>Bridge: tools/list
+    Bridge->>Bridge: normalize_tools(tools, target)
+    Bridge->>Model: to_sdk_payload(bridged, api)
+    Model-->>Bridge: function_call(name, model_args)
+    Bridge->>Bridge: denormalize_args(tool, model_args)
+    Bridge->>MCP: tools/call(name, server_args)
 ```
 
 ### Python

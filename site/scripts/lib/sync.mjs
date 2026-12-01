@@ -88,6 +88,14 @@ export function matrixBlock(repoRoot) {
   return execFileSync("python3", [resolve(repoRoot, "scripts/gen_matrix.py"), "--print"], { encoding: "utf8" }).trim();
 }
 
+/** Convert ```mermaid code fences into <pre class="mermaid"> blocks so Mermaid renders them instead of Expressive Code. */
+export function convertMermaidBlocks(md) {
+  return md.replace(/```mermaid\r?\n([\s\S]*?)```/g, (_, body) => {
+    const escaped = body.trimEnd().replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    return `<pre class="mermaid">\n${escaped}\n</pre>`;
+  });
+}
+
 /** All pages: [{dest, content}]. `dest` is the path under src/content/docs without extension. */
 export function buildPages(repoRoot) {
   const sources = allSources();
@@ -98,7 +106,7 @@ export function buildPages(repoRoot) {
     const { title, body } = extractTitle(md);
     pages.push({
       dest,
-      content: frontmatter(title, DESCRIPTIONS[dest]) + rewriteLinks(body, src, repoRoot, sources),
+      content: frontmatter(title, DESCRIPTIONS[dest]) + convertMermaidBlocks(rewriteLinks(body, src, repoRoot, sources)),
     });
   }
   // The landing page is the one hand-authored page; it links to the docs rather than repeating them.
