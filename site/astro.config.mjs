@@ -23,7 +23,7 @@ export default defineConfig({
       title: "mcp-schema-bridge",
       description: "Normalize MCP tool schemas for Gemini, OpenAI and Anthropic, with a lossiness report and argument round-trip.",
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/vickyonit/mcp-schema-bridge" }],
-      plugins: [starlightLinksValidator({ errorOnRelativeLinks: false })],
+      plugins: [starlightLinksValidator({ errorOnRelativeLinks: false, exclude: ["/mcp-schema-bridge/playground/"] })],
       sidebar: [
         { label: "Home", link: "/" },
         { label: "Playground", link: "/playground/" },
@@ -42,7 +42,6 @@ export default defineConfig({
             { label: "Live verification", link: "/live-verification/" },
           ],
         },
-        { label: "Architecture decisions", items: [{ autogenerate: { directory: "adr" } }] },
         { label: "Changelog", link: "/changelog/" },
       ],
     }),

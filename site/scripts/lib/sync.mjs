@@ -1,7 +1,7 @@
 // Builds the Starlight pages from the repository's own docs, so nothing is copied into git.
 // The generated pages land in src/content/docs/ (gitignored) on every `pnpm sync`.
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readFileSync, statSync } from "node:fs";
 import { posix, resolve } from "node:path";
 
 export const BASE = "/mcp-schema-bridge";
@@ -9,20 +9,14 @@ export const GITHUB = "https://github.com/vickyonit/mcp-schema-bridge";
 
 // repo-relative source file -> published route (without BASE)
 const SOURCES = new Map([
-  ["README.md", "index"],
   ["docs/how-to.md", "how-to"],
   ["docs/rules.md", "rules"],
   ["docs/framework-authors.md", "framework-authors"],
   ["docs/live-verification.md", "live-verification"],
   ["CHANGELOG.md", "changelog"],
 ]);
-const ADR_DIR = "docs/adr";
-
-// README sections that became their own page
-const README_ANCHORS = new Map([["compatibility-matrix", "compatibility-matrix"]]);
 
 const DESCRIPTIONS = {
-  index: "Normalize MCP tool schemas for Gemini, OpenAI and Anthropic, report every change, and map the model's arguments back.",
   "how-to": "Recipes for MCP server builders, client and agent builders, and MCP users.",
   "compatibility-matrix": "Which JSON Schema keywords each target enforces, accepts, strips or rejects. Generated from the provider rules.",
   rules: "Every rule id the report can emit, what it means and how to fix it in your server.",
@@ -46,7 +40,7 @@ export function extractTitle(md) {
 }
 
 /** Point relative links at site routes, or at GitHub for files the site does not publish. */
-export function rewriteLinks(md, from, repoRoot, sources = allSources(repoRoot)) {
+export function rewriteLinks(md, from, repoRoot, sources = allSources()) {
   let fence = false;
   return md
     .split("\n")
@@ -55,10 +49,7 @@ export function rewriteLinks(md, from, repoRoot, sources = allSources(repoRoot))
       if (fence) return line;
       return line.replace(/\]\(([^)\s]+)\)/g, (whole, href) => {
         if (/^([a-z][a-z0-9+.-]*:|\/\/)/i.test(href)) return whole;
-        if (href.startsWith("#")) {
-          const dest = from === "README.md" ? README_ANCHORS.get(href.slice(1)) : undefined;
-          return dest ? `](${route(dest)})` : whole;
-        }
+        if (href.startsWith("#")) return whole;
         const [path, frag] = href.split("#");
         const target = posix.normalize(posix.join(posix.dirname(from), path)).replace(/\/$/, "");
         const hash = frag ? `#${frag}` : "";
@@ -72,25 +63,10 @@ export function rewriteLinks(md, from, repoRoot, sources = allSources(repoRoot))
     .join("\n");
 }
 
-function allSources(repoRoot) {
+function allSources() {
   const all = new Map(SOURCES);
-  for (const f of readdirSync(resolve(repoRoot, ADR_DIR)).filter((f) => f.endsWith(".md")).sort()) {
-    all.set(`${ADR_DIR}/${f}`, `adr/${f.slice(0, -3)}`);
-  }
   all.set("compatibility-matrix", "compatibility-matrix"); // generated, no source file
   return all;
-}
-
-/** The README from the intro up to (not including) the Quickstart, without badges. */
-export function home(readme) {
-  const end = readme.indexOf("\n## Quickstart");
-  if (end < 0) throw new Error("README has no Quickstart heading to end the home page at");
-  return readme
-    .slice(0, end)
-    .split("\n")
-    .filter((l) => !/^\s*!?\[!?\[|^\s*!\[/.test(l))
-    .join("\n")
-    .replace(/\n{3,}/g, "\n\n");
 }
 
 const frontmatter = (title, description) =>
@@ -102,18 +78,19 @@ export function matrixBlock(repoRoot) {
 
 /** All pages: [{dest, content}]. `dest` is the path under src/content/docs without extension. */
 export function buildPages(repoRoot) {
-  const sources = allSources(repoRoot);
+  const sources = allSources();
   const pages = [];
   for (const [src, dest] of sources) {
     if (dest === "compatibility-matrix") continue;
     let md = readFileSync(resolve(repoRoot, src), "utf8");
-    if (src === "README.md") md = home(md);
     const { title, body } = extractTitle(md);
     pages.push({
       dest,
-      content: frontmatter(src === "README.md" ? "mcp-schema-bridge" : title, DESCRIPTIONS[dest]) + rewriteLinks(body, src, repoRoot, sources),
+      content: frontmatter(title, DESCRIPTIONS[dest]) + rewriteLinks(body, src, repoRoot, sources),
     });
   }
+  // The landing page is the one hand-authored page; it links to the docs rather than repeating them.
+  pages.push({ dest: "index", content: readFileSync(resolve(repoRoot, "site/landing/index.mdx"), "utf8") });
   const intro = [
     "",
     "What each target does with each JSON Schema keyword, and the rule that rewrites it. The table below is produced by",

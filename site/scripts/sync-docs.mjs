@@ -10,7 +10,7 @@ const out = resolve(here, "../src/content/docs");
 
 rmSync(out, { recursive: true, force: true });
 for (const { dest, content } of buildPages(repoRoot)) {
-  const file = resolve(out, `${dest}.md`);
+  const file = resolve(out, `${dest}${dest === "index" ? ".mdx" : ".md"}`);
   mkdirSync(dirname(file), { recursive: true });
   writeFileSync(file, content);
 }
