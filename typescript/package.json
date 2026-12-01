@@ -9,7 +9,7 @@
     "url": "git+https://github.com/vickyonit/mcp-schema-bridge.git",
     "directory": "typescript"
   },
-  "homepage": "https://github.com/vickyonit/mcp-schema-bridge#readme",
+  "homepage": "https://vickyonit.github.io/mcp-schema-bridge/",
   "bugs": "https://github.com/vickyonit/mcp-schema-bridge/issues",
   "keywords": [
     "mcp",

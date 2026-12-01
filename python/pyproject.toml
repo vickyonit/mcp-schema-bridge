@@ -29,6 +29,7 @@ dependencies = []
 
 [project.urls]
 Homepage = "https://github.com/vickyonit/mcp-schema-bridge"
+Documentation = "https://vickyonit.github.io/mcp-schema-bridge/"
 Issues = "https://github.com/vickyonit/mcp-schema-bridge/issues"
 
 [project.optional-dependencies]

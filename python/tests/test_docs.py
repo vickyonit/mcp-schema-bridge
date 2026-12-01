@@ -85,3 +85,18 @@ def test_typescript_fix_catalog_matches_python() -> None:
     ts = (REPO / "typescript" / "src" / "core" / "fixes.ts").read_text(encoding="utf-8")
     body = ts[ts.index("= {") + 2 : ts.index("};") + 1]
     assert json.loads(body) == FIXES
+
+
+DOCS_URL = "https://vickyonit.github.io/mcp-schema-bridge/"
+
+
+def test_docs_url_is_published_in_every_manifest() -> None:
+    import tomllib
+
+    assert DOCS_URL in README
+    urls = tomllib.loads((REPO / "python" / "pyproject.toml").read_text(encoding="utf-8"))[
+        "project"
+    ]["urls"]
+    assert urls["Documentation"] == DOCS_URL
+    package = json.loads((REPO / "typescript" / "package.json").read_text(encoding="utf-8"))
+    assert package["homepage"] == DOCS_URL

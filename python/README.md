@@ -7,6 +7,8 @@ meaning, and map the model's arguments back to what the MCP server expects.**
 ![Python](https://img.shields.io/badge/python-3.11%20%7C%203.12%20%7C%203.13%20%7C%203.14-blue)
 ![License](https://img.shields.io/badge/license-Apache--2.0-green)
 
+**Docs:** https://vickyonit.github.io/mcp-schema-bridge/ · **[Try it in your browser](https://vickyonit.github.io/mcp-schema-bridge/playground/)** (no install, no API key)
+
 MCP servers describe tools with arbitrary JSON Schema. Every model API accepts a *different, moving*
 subset of it:
 
