@@ -25,21 +25,37 @@ export default defineConfig({
       social: [{ icon: "github", label: "GitHub", href: "https://github.com/vickyonit/mcp-schema-bridge" }],
       plugins: [starlightLinksValidator({ errorOnRelativeLinks: false, exclude: ["/mcp-schema-bridge/playground/"] })],
       sidebar: [
-        { label: "Home", link: "/" },
-        { label: "Playground", link: "/playground/" },
+        {
+          label: "Start",
+          items: [
+            { label: "Home", link: "/" },
+            { label: "Quickstart", link: "/quickstart/" },
+            { label: "Playground", link: "/playground/" },
+          ],
+        },
+        {
+          label: "Concepts",
+          items: [
+            { label: "Why not write your own?", link: "/why-mcp-schema-bridge/" },
+            { label: "Evidence & live verification", link: "/live-verification/" },
+          ],
+        },
         {
           label: "Guides",
           items: [
-            { label: "How to use it", link: "/how-to/" },
-            { label: "Framework authors", link: "/framework-authors/" },
+            { label: "Overview & target picker", link: "/how-to/" },
+            { label: "Check your MCP server (CI)", link: "/guides/server-builders/" },
+            { label: "Normalize in your agent loop", link: "/guides/client-builders/" },
+            { label: "Fix a server with the proxy", link: "/guides/proxy/" },
+            { label: "For framework authors", link: "/framework-authors/" },
           ],
         },
         {
           label: "Reference",
           items: [
+            { label: "API & CLI reference", link: "/reference/api/" },
             { label: "Compatibility matrix", link: "/compatibility-matrix/" },
             { label: "Rule catalog", link: "/rules/" },
-            { label: "Live verification", link: "/live-verification/" },
           ],
         },
         { label: "Changelog", link: "/changelog/" },

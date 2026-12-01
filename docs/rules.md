@@ -1,9 +1,12 @@
 # Rule ids
 
-Every report entry has a stable `rule` id. Ids starting with `core/` behave the same for every target.
-Ids starting with `<target>/` (for example `openai-strict/optional-to-nullable`) depend on that target's
-rules in [`rules/`](../rules/). The `tid` field groups rules into transformation families (T1–T18, see
-[PLAN.md §6.4](PLAN.md)). Severity is listed as the usual value; a few rules vary with context.
+Every report entry in `ToolsetResult.report` has a stable `rule` id. Use this catalog to understand what changed, why it changed, and how to fix `lossy` or `fatal` entries in your MCP server.
+
+- **`core/` rules** behave identically across every target.
+- **`<target>/` rules** (e.g. `openai-strict/optional-to-nullable`) depend on that target's rules in [`rules/`](../rules/).
+- **Severities**: `info` (equivalent rewrite) · `reversible` (`denormalize_args` restores the original shape) · `lossy` (constraint not enforced by target; restated as a description hint) · `fatal` (tool rejected, or demoted with `strict_fallback=True`).
+
+See also: [How to fix it in your server](#how-to-fix-it-in-your-server) · [Server builders guide](guides/server-builders.md) · [API & CLI reference](reference/api.md).
 
 ## Input, references and dialects
 
