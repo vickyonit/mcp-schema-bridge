@@ -12,7 +12,7 @@
     "dev": "pnpm sync && astro dev",
     "build": "pnpm sync && astro build",
     "preview": "astro preview",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "pnpm sync && astro sync && tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
