@@ -47,7 +47,21 @@ describe("buildPages", () => {
   const pages = buildPages(REPO);
   const byDest = new Map(pages.map((p) => [p.dest, p]));
   it("publishes every requested page", () => {
-    for (const d of ["index", "how-to", "compatibility-matrix", "rules", "framework-authors", "live-verification", "changelog"]) {
+    for (const d of [
+      "index",
+      "quickstart",
+      "why-mcp-schema-bridge",
+      "how-to",
+      "guides/server-builders",
+      "guides/client-builders",
+      "guides/proxy",
+      "framework-authors",
+      "reference/api",
+      "compatibility-matrix",
+      "rules",
+      "live-verification",
+      "changelog",
+    ]) {
       expect(byDest.has(d), d).toBe(true);
     }
   });
