@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.2.0](https://github.com/vickyonit/mcp-schema-bridge/compare/v0.1.0...v0.2.0) (2026-12-03)
+
+
+### Features
+
+* **site:** add Mermaid diagram rendering to Starlight ([562091b](https://github.com/vickyonit/mcp-schema-bridge/commit/562091b1448826d1140d072febc6327c705fae4c))
+
+
+### Documentation
+
+* render Mermaid diagrams in place of ASCII arrows ([d445595](https://github.com/vickyonit/mcp-schema-bridge/commit/d445595b3d0eec94ecc22426af7e4ed9f556448e))
+* replace ASCII pipeline and tool-loop diagrams with Mermaid ([862725f](https://github.com/vickyonit/mcp-schema-bridge/commit/862725f6ef5ba7f67b73f168e96a96c5ff9864c4))
+
 ## [0.1.0](https://github.com/vickyonit/mcp-schema-bridge/compare/v0.0.1...v0.1.0) (2026-12-01)
 
 
