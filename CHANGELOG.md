@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.2.1](https://github.com/vickyonit/mcp-schema-bridge/compare/v0.2.0...v0.2.1) (2026-12-10)
+
+
+### Dependencies & CI
+
+* **deps:** bump `cross-spawn` to `7.1.2` in `/typescript` ([#20](https://github.com/vickyonit/mcp-schema-bridge/pull/20))
+* **deps:** bump `mermaid` to `12.4.1` and `astro` to `7.4.14` in `/site` ([#28](https://github.com/vickyonit/mcp-schema-bridge/pull/28), [#27](https://github.com/vickyonit/mcp-schema-bridge/pull/27))
+* **deps-dev:** bump `openai` (`3.65.0`), `hypothesis` (`6.170.32`), `anthropic` (`2.17.0`), and `google-genai` (`3.7.0`) in `/python` ([#25](https://github.com/vickyonit/mcp-schema-bridge/pull/25), [#24](https://github.com/vickyonit/mcp-schema-bridge/pull/24), [#26](https://github.com/vickyonit/mcp-schema-bridge/pull/26), [#23](https://github.com/vickyonit/mcp-schema-bridge/pull/23))
+* **ci:** bump `actions/setup-node` to `7.2.0` and `astral-sh/setup-uv` to `10.4.2` ([#22](https://github.com/vickyonit/mcp-schema-bridge/pull/22), [#21](https://github.com/vickyonit/mcp-schema-bridge/pull/21))
+
 ## [0.2.0](https://github.com/vickyonit/mcp-schema-bridge/compare/v0.1.0...v0.2.0) (2026-12-03)
 
 
