@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.2.2](https://github.com/vickyonit/mcp-schema-bridge/compare/v0.2.1...v0.2.2) (2026-12-11)
+
+
+### Bug fixes
+
+* **deps:** resolve minimatch and css-what security advisories ([#30](https://github.com/vickyonit/mcp-schema-bridge/issues/30)) ([78e3df2](https://github.com/vickyonit/mcp-schema-bridge/commit/78e3df2d66a73c46ee1150dc4983567943b5b909))
+
 ## [0.2.1](https://github.com/vickyonit/mcp-schema-bridge/compare/v0.2.0...v0.2.1) (2026-12-10)
 
 
